@@ -54,12 +54,12 @@ st.sidebar.markdown("## ⛏️ CopperProcess IQ")
 st.sidebar.caption("Mineral Processing Operations Intelligence")
 page = st.sidebar.radio(
     "WORKSPACE",
-    ["Executive Overview", "Metallurgical Accounting", "SX–EW Operations", "Reagent & Inventory", "Cost Intelligence", "Reports & Data"]
+    ["Executive Overview", "Ore Intelligence & Flowsheet Advisor", "Metallurgical Accounting", "SX–EW Operations", "Reagent & Inventory", "Cost Intelligence", "Reports & Data"]
 )
 st.sidebar.divider()
 st.sidebar.markdown("**DEMO ENVIRONMENT**")
 st.sidebar.info("Fictional copper operation\n\nSynthetic data only\n\nNon-production prototype")
-st.sidebar.caption("Version v01-01122026")
+st.sidebar.caption("Version v02-03122026")
 
 st.markdown("""
 <div class="hero">
@@ -105,6 +105,103 @@ if page == "Executive Overview":
 # -----------------------------
 # Metallurgical accounting
 # -----------------------------
+
+elif page == "Ore Intelligence & Flowsheet Advisor":
+    st.subheader("Ore Intelligence & Flowsheet Advisor")
+    st.caption("Preliminary copper-ore screening and conceptual process-route options.")
+    st.warning("A photograph alone cannot reliably identify oxide, sulphide or mixed copper ore. This version displays the image for reference and uses user-entered mineralogy and assay information for preliminary route screening. It does not yet use a trained image-recognition model.")
+
+    left, right = st.columns(2)
+    with left:
+        photo = st.file_uploader("Upload representative ore photograph", type=["png", "jpg", "jpeg", "webp"])
+        if photo is not None:
+            st.image(photo, caption="Uploaded sample — visual reference only", use_container_width=True)
+        sample_ref = st.text_input("Sample reference (optional)")
+    with right:
+        origin = st.text_input("Deposit / location (optional)")
+        features = st.multiselect("Visible features (not diagnostic)", ["Green / blue staining", "Red / brown earthy coating", "Brassy metallic grains", "Dark metallic grains", "Quartz / vein material", "Weathered / friable texture", "Mixed / uncertain"])
+        mineralogy = st.selectbox("Known / suspected mineralogy", ["Unknown", "Oxide minerals suspected", "Sulphide minerals suspected", "Mixed oxide and sulphide minerals", "Other / not confirmed"])
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        total_cu = st.number_input("Total copper assay (% Cu)", 0.0, 100.0, 0.0, 0.1)
+    with c2:
+        acid_cu = st.number_input("Acid-soluble copper (% Cu)", 0.0, 100.0, 0.0, 0.1)
+    with c3:
+        sulphide_cu = st.number_input("Sulphide copper (% Cu)", 0.0, 100.0, 0.0, 0.1)
+    hardness = st.selectbox("Indicative rock competency", ["Unknown", "Soft / friable", "Moderate", "Hard / competent"])
+    throughput = st.number_input("Indicative throughput (t/day, optional)", 0, 100000, 0, 100)
+
+    if st.button("Assess sample and screen process routes", type="primary"):
+        cautions = []
+        if mineralogy == "Oxide minerals suspected":
+            category = "Oxide-dominant candidate"
+        elif mineralogy == "Sulphide minerals suspected":
+            category = "Sulphide-dominant candidate"
+        elif mineralogy == "Mixed oxide and sulphide minerals":
+            category = "Mixed / transitional candidate"
+        elif acid_cu > 0 and sulphide_cu > 0:
+            frac = acid_cu / (acid_cu + sulphide_cu)
+            category = "Mixed / transitional candidate" if 0.2 <= frac <= 0.8 else ("Oxide-dominant candidate" if frac > 0.8 else "Sulphide-dominant candidate")
+        else:
+            category = "Unclassified — additional evidence required"
+
+        if total_cu == 0: cautions.append("No total copper assay supplied; obtain a representative head-grade assay.")
+        if acid_cu == 0 or sulphide_cu == 0: cautions.append("Copper deportment is incomplete; obtain appropriate acid-soluble, sulphide and residual copper assays.")
+        if mineralogy in ["Unknown", "Other / not confirmed"]: cautions.append("Confirm mineral species using suitable mineralogical analysis.")
+        if total_cu > 0 and acid_cu + sulphide_cu > total_cu + 0.05: cautions.append("Entered acid-soluble plus sulphide copper exceeds total copper; check assay methods, units and sample matching.")
+        if features: cautions.append("Visible colour and texture are contextual only; they are not diagnostic of copper mineralogy.")
+
+        st.markdown("### Preliminary screening result")
+        st.info(f"**Screening category:** {category}")
+        if sample_ref: st.write(f"**Sample reference:** {sample_ref}")
+        if origin: st.write(f"**Sample origin:** {origin}")
+        if total_cu > 0: st.metric("Total copper assay entered", f"{total_cu:.2f}% Cu")
+        if cautions:
+            st.markdown("**Evidence gaps / quality checks**")
+            for warning in cautions: st.write("- " + warning)
+
+        st.markdown("### Conceptual process route and candidate equipment")
+        if "Oxide" in category:
+            st.success("Route to investigate: crushing and screening → agglomeration if justified → heap or agitated leaching (testwork-led) → solution clarification / filtration as required → SX → EW.")
+            rows = [
+                ["Crushing / screening", "Jaw crusher, cone crusher, vibrating screens", "Feed size, hardness, throughput and target product size"],
+                ["Agglomeration (if required)", "Agglomeration drum or mixer", "Fines, clay, permeability and percolation tests"],
+                ["Leaching", "Engineered heap-leach pad and irrigation system, or agitated leach tanks", "Kinetics, acid consumption, recovery and permeability"],
+                ["Solution conditioning", "Ponds / tanks, pumps, clarifier and/or filters", "Hydraulic balance and PLS suspended-solids requirements"],
+                ["Solvent extraction", "SX mixer-settlers and organic handling system", "Isotherms, phase disengagement, selectivity and flow rates"],
+                ["Electrowinning", "EW cells, rectifier, busbars and cathode handling", "Electrolyte chemistry, current density and current efficiency"]
+            ]
+        elif "Sulphide" in category:
+            st.success("Route to investigate: crushing → grinding and classification → flotation → concentrate thickening and filtration → downstream concentrate treatment / sale assessment.")
+            rows = [
+                ["Crushing", "Jaw crusher, cone crusher and screens", "ROM size, hardness and throughput"],
+                ["Grinding", "SAG mill, ball mill or alternative comminution circuit", "Comminution tests, liberation and energy"],
+                ["Classification", "Hydrocyclones or screens", "Target grind size and circulating load"],
+                ["Flotation", "Conditioning tanks and mechanical / column flotation cells", "Mineralogy, liberation, reagent response and concentrate quality"],
+                ["Concentrate dewatering", "Thickener and filter press / vacuum filter", "Settling, filtration and transport moisture tests"],
+                ["Tailings / water", "Tailings thickener, pumps and engineered storage / water recovery", "Geotechnical, water balance and environmental design"]
+            ]
+        elif "Mixed" in category:
+            st.warning("Do not select one flowsheet yet. Compare separate-stream, staged-treatment and blending options through variability testwork.")
+            rows = [
+                ["Characterisation", "Representative sampling, preparation and mineralogy", "Variability, mineral species and copper deportment"],
+                ["Oxide testwork", "Bottle-roll and column-leach test facilities", "Kinetics, acid consumption, permeability and recovery"],
+                ["Sulphide testwork", "Comminution and flotation test facilities", "Liberation, grind size, flotation response and concentrate quality"],
+                ["Route comparison", "Bench / pilot test facilities and mass-balance tools", "Compare separate, staged and blended treatment scenarios"]
+            ]
+        else:
+            rows = []
+            st.info("No flowsheet recommendation issued. Obtain representative assays, copper deportment and mineralogical identification first.")
+
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["Process stage", "Candidate equipment", "Selection basis"]), hide_index=True, use_container_width=True)
+        if throughput > 0:
+            st.caption(f"Indicative throughput entered: {throughput:,.0f} t/day. No equipment capacity or size is calculated in this prototype.")
+        st.markdown("**Recommended next steps**")
+        st.write("1. Collect representative samples and document sampling method.\n2. Obtain total copper and copper-deportment assays.\n3. Confirm mineralogy, gangue and liberation.\n4. Conduct route-specific leach and/or comminution-flotation testwork.\n5. Prepare a mass balance and compare recovery, reagent, water, energy and tailings impacts.\n6. Complete engineering, environmental, geotechnical and economic studies before selecting or sizing equipment.")
+        st.caption("Conceptual screening only — not AI image identification, a laboratory result, final flowsheet selection or equipment sizing. Qualified metallurgical and engineering review is required.")
+
 elif page == "Metallurgical Accounting":
     st.subheader("Metallurgical Accounting")
     st.caption("Illustrative daily copper mass-balance indicators. This is a simplified demonstration, not a validated plant accounting model.")
