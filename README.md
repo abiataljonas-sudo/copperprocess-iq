@@ -1,31 +1,57 @@
-# CopperProcess IQ
+CopperProcess IQ
 
 A Streamlit-based academic demonstrator for mineral processing operations intelligence.
 
-## Included modules
-- Executive Overview
-- Metallurgical Accounting (simplified synthetic mass-balance indicators)
-- SX–EW Operations (fictional operating snapshot)
-- Reagent & Inventory Management
-- Cost Intelligence (illustrative sensitivity calculator)
-- Reports & Data (CSV export)
+Included modules
 
-## Important safeguards
-This is a non-production academic prototype. All mine, plant, production, reagent, inventory and cost data are synthetic. It must not be used for operational, safety, financial or production decisions. Do not enter real personal, organisational, confidential or commercially sensitive information.
+Executive Overview
 
-## Run locally
-1. Install Python 3.10 or newer.
-2. Open a terminal in this folder.
-3. Run: `pip install -r requirements.txt`
-4. Run: `streamlit run app.py`
+Ore Intelligence & Flowsheet Advisor
 
-## Deploy with Streamlit Community Cloud
-1. Create a new **public** GitHub repository named `copperprocess-iq`.
-2. Upload `app.py`, `requirements.txt`, and this `README.md` to the repository root.
-3. Visit https://share.streamlit.io/ and sign in with GitHub.
-4. Select **Create app**, choose the repository, branch `main`, and main file path `app.py`.
-5. Deploy. Streamlit will generate the hosted application URL.
-6. Open the generated URL in a private/incognito browser window to verify public access.
-7. Record the exact URL and deployment date in Appendix C, then send Appendix C to the lecturer for written release.
+Metallurgical Accounting
 
-Do not invite evaluators or begin external evaluation until written lecturer approval has been received.
+SX–EW Operations
+
+Reagent & Inventory Management
+
+Cost Intelligence
+
+Reports & Data (CSV export)
+
+Ore Intelligence & Flowsheet Advisor
+
+The Ore Intelligence module accepts an ore photograph and user-entered observations and assay information.
+
+The photograph is displayed for reference only. This version does not use a trained image-recognition model and cannot identify mineralogy from an image.
+
+Preliminary route screening uses entered mineralogy and copper-deportment data. Equipment lists are conceptual shortlists, not equipment sizing or final engineering recommendations.
+
+Representative sampling, validated assays, mineralogical characterisation, metallurgical testwork, engineering studies and economic evaluation are required before selecting a flowsheet or equipment.
+
+Important safeguards
+
+This is a non-production academic prototype. Built-in operational figures are synthetic.
+
+Do not use this application for real operational, safety, financial or production decisions. Do not enter confidential, personal, organisational or commercially sensitive information.
+
+Run locally
+
+Install Python 3.10 or newer.
+
+Open a terminal in this folder.
+
+Run: pip install -r requirements.txt
+
+Run: streamlit run app.py
+
+Deployment
+
+This application is deployed using Streamlit Community Cloud and connected to the GitHub repository copperprocess-iq.
+
+The hosted application URL is:
+
+https://copperprocess-iq.streamlit.app/
+
+Commit updated application files to the connected GitHub repository to trigger deployment updates.
+
+This is a revised demonstrator version. Obtain lecturer confirmation or approval for the revised version before conducting external evaluations.
